@@ -191,6 +191,14 @@ form.addEventListener('submit', (e) => {
     return;
   }
 
+  const salaryInput = Number(form.querySelector('[data-qa="salary"]').value);
+
+  if (!salaryInput) {
+    createNotification('error', 'Uzupełnij to pole');
+
+    return;
+  }
+
   const tr = document.createElement('tr');
   const nameCell = document.createElement('td');
 
@@ -213,7 +221,6 @@ form.addEventListener('submit', (e) => {
   age.textContent = ageInput.value;
   tr.append(age);
 
-  const salaryInput = Number(form.querySelector('[data-qa="salary"]').value);
   const salary = document.createElement('td');
 
   salary.textContent = `$${salaryInput.toLocaleString('en-US')}`;
@@ -258,5 +265,11 @@ table.addEventListener('dblclick', (e) => {
       toEdit.textContent = cellInput.value;
     }
     cellInput.remove();
+  });
+
+  cellInput.addEventListener('keydown', (k) => {
+    if (k.key === 'Enter') {
+      cellInput.blur();
+    }
   });
 });
