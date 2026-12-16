@@ -209,6 +209,7 @@ form.addEventListener('submit', (e) => {
 
   const trimmedName = nameInput.value.trim();
   const trimmedPosition = positionInput.value.trim();
+  const trimmedSalary = salaryInput.value.trim();
   const age = Number(ageInput.value);
 
   if (trimmedName.length < 4) {
@@ -243,6 +244,12 @@ form.addEventListener('submit', (e) => {
       'Age must be between 18 and 90',
       'error',
     );
+
+    return;
+  }
+
+  if (!trimmedSalary || Number.isNaN(Number(trimmedSalary))) {
+    pushNotification(10, 10, 'Validation error', 'Salary is required', 'error');
 
     return;
   }
