@@ -90,7 +90,7 @@ tbody.addEventListener('click', (clickEvent) => {
     }
   });
 
-  clickedRow.classList.toggle('active');
+  clickedRow.classList.add('active');
 });
 
 function showNotification(type, titleText, descriptionText) {
@@ -306,7 +306,14 @@ tbody.addEventListener('dblclick', (dblClickEvent) => {
 
   input.type = columnIndex === 3 || columnIndex === 4 ? 'number' : 'text';
   input.className = 'cell-input';
-  input.value = originalText;
+
+  if (columnIndex === 4) {
+    const numericSalary = parseNumericValue(originalText);
+
+    input.value = Number.isNaN(numericSalary) ? '' : String(numericSalary);
+  } else {
+    input.value = originalText;
+  }
 
   let isFinished = false;
 
