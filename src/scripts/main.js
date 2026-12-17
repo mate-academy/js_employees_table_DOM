@@ -34,18 +34,24 @@ function compareRows(rowA, rowB, columnIndex, direction) {
   const textB = rowB.children[columnIndex].textContent.trim();
 
   const isNumericColumn = columnIndex === 3 || columnIndex === 4;
-  let result = 0;
+  let comparison = 0;
 
   if (isNumericColumn) {
     const numA = parseNumericValue(textA);
     const numB = parseNumericValue(textB);
 
-    result = numA - numB;
-  } else {
-    result = textA.localeCompare(textB, 'en', { sensitivity: 'base' });
+    if (numA < numB) {
+      comparison = -1;
+    } else if (numA > numB) {
+      comparison = 1;
+    }
+  } else if (textA < textB) {
+    comparison = -1;
+  } else if (textA > textB) {
+    comparison = 1;
   }
 
-  return direction === 'asc' ? result : -result;
+  return direction === 'asc' ? comparison : -comparison;
 }
 
 function sortTableByColumn(columnIndex) {
@@ -58,9 +64,9 @@ function sortTableByColumn(columnIndex) {
 
   const rows = Array.from(tbody.querySelectorAll('tr'));
 
-  rows.sort((rowA, rowB) =>
-    compareRows(rowA, rowB, columnIndex, sortDirection)
-  );
+  rows.sort((rowA, rowB) => {
+    return compareRows(rowA, rowB, columnIndex, sortDirection);
+  });
 
   tbody.append(...rows);
 }
