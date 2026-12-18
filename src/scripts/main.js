@@ -1,3 +1,175 @@
 'use strict';
 
-// write code here
+const tableTitle = document.querySelector('thead');
+let isOn = false;
+const tbody = document.querySelector('tbody');
+const rows = [...tbody.rows];
+
+tableTitle.addEventListener('click', (e) => {
+  const cell = e.target;
+
+  isOn = !isOn;
+
+  if (!e.target.closest('TH')) {
+    return;
+  }
+
+  sortTable(cell.cellIndex, isOn);
+});
+
+tbody.addEventListener('click', (e) => {
+  if (!e.target.closest('TR')) {
+    return;
+  }
+
+  const row = e.target.closest('tr');
+  const oldActive = tbody.querySelector('.active');
+
+  if (oldActive) {
+    oldActive.classList.remove('active');
+  }
+
+  row.classList.add('active');
+});
+
+function sortTable(colNumb, turnOn) {
+  rows.sort((a, b) => {
+    const valueA = a.cells[colNumb].textContent.replace(/[$,]/g, '');
+    const valueB = b.cells[colNumb].textContent.replace(/[$,]/g, '');
+
+    if (turnOn) {
+      if (Number.isNaN(Number(valueA))) {
+        return valueA.localeCompare(valueB);
+      }
+
+      return valueA - valueB;
+    } else {
+      if (Number.isNaN(Number(valueA))) {
+        return valueB.localeCompare(valueA);
+      }
+
+      return valueB - valueA;
+    }
+  });
+
+  tbody.append(...rows);
+}
+
+const form = document.createElement('form');
+
+form.noValidate = true;
+
+form.className = 'new-employee-form';
+inputsForm('input', 'name', 'text', 'Name: ');
+inputsForm('input', 'position', 'text', 'Position: ');
+inputsForm('select', 'office', 'text', 'Office: ');
+inputsForm('input', 'age', 'number', 'Age: ');
+inputsForm('input', 'salary', 'number', 'Salary: ');
+
+document.body.append(form);
+
+function inputsForm(element, nameValue, type, content) {
+  const nameLabel = document.createElement('label');
+  const nameInput = document.createElement(element);
+
+  nameInput.name = nameValue;
+  nameInput.dataset.qa = nameValue;
+  nameInput.required = true;
+
+  if (element === 'select') {
+    const cities = [
+      'Tokyo',
+      'Singapore',
+      'London',
+      'New York',
+      'Edinburgh',
+      'San Francisco',
+    ];
+
+    cities.forEach((city) => {
+      const option = document.createElement('option');
+
+      option.value = city;
+      option.textContent = city;
+      nameInput.append(option);
+    });
+  } else {
+    nameInput.type = type;
+  }
+
+  nameLabel.textContent = content;
+  nameLabel.append(nameInput);
+
+  form.append(nameLabel);
+}
+
+const button = document.createElement('button');
+
+button.type = 'submit';
+button.textContent = 'Save to table';
+form.append(button);
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const data = new FormData(form);
+  const emplName = data.get('name');
+  const emplPosition = data.get('position');
+  const emplAge = data.get('age');
+  const emplSalary = '$' + Number(data.get('salary')).toLocaleString('en-US');
+  const emplOffice = data.get('office');
+
+  if (emplName.length < 4) {
+    showNotification('Error', 'Name is too short', 'error');
+
+    return;
+  }
+
+  if (emplPosition.length < 4) {
+    showNotification('Error', 'Position is too short', 'error');
+
+    return;
+  }
+
+  if (emplAge < 18 || emplAge > 90) {
+    showNotification('Error', 'Age must be between 18 and 90', 'error');
+
+    return;
+  }
+
+  const values = [emplName, emplPosition, emplOffice, emplAge, emplSalary];
+
+  const tr = document.createElement('tr');
+
+  values.forEach((value) => {
+    const td = document.createElement('td');
+
+    td.textContent = value;
+    tr.append(td);
+    showNotification('Success', 'Row added successfull', 'success');
+  });
+
+  tbody.append(tr);
+  form.reset();
+});
+
+function showNotification(title, description, type) {
+  const div = document.createElement('div');
+
+  div.classList.add('notification', type);
+  div.dataset.qa = 'notification';
+
+  const h2 = document.createElement('h2');
+
+  h2.textContent = title;
+
+  const p = document.createElement('p');
+
+  p.textContent = description;
+  div.append(h2, p);
+  document.body.append(div);
+
+  setTimeout(() => {
+    div.remove();
+  }, 2000);
+}
