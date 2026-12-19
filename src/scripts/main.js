@@ -188,3 +188,47 @@ function showNotification(title, description, type) {
     div.remove();
   }, 2000);
 }
+
+tbody.addEventListener('dblclick', (e) => {
+  const td = e.target.closest('TD');
+
+  if (!td) {
+    return;
+  }
+
+  if (document.querySelector('.cell-input')) {
+    return;
+  }
+
+  const initialValue = td.textContent;
+
+  td.textContent = '';
+
+  const newInput = document.createElement('input');
+
+  newInput.className = 'cell-input';
+  newInput.value = initialValue;
+
+  newInput.addEventListener('blur', () => {
+    if (newInput.value === '') {
+      td.textContent = initialValue;
+    } else {
+      td.textContent = newInput.value;
+    }
+  });
+
+  newInput.addEventListener('keydown', (k) => {
+    if (k.key !== 'Enter') {
+      return;
+    }
+
+    if (newInput.value === '') {
+      td.textContent = initialValue;
+    } else {
+      td.textContent = newInput.value;
+    }
+  });
+
+  td.append(newInput);
+  newInput.focus();
+});
