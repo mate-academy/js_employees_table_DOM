@@ -2,16 +2,21 @@
 
 const tableTitle = document.querySelector('thead');
 let isOn = false;
+let lastHeader = null;
 const tbody = document.querySelector('tbody');
-const rows = [...tbody.rows];
 
 tableTitle.addEventListener('click', (e) => {
-  const cell = e.target;
+  const cell = e.target.closest('TH');
 
-  isOn = !isOn;
-
-  if (!e.target.closest('TH')) {
+  if (!cell) {
     return;
+  }
+
+  if (cell === lastHeader) {
+    isOn = !isOn;
+  } else {
+    isOn = true;
+    lastHeader = cell;
   }
 
   sortTable(cell.cellIndex, isOn);
@@ -33,6 +38,8 @@ tbody.addEventListener('click', (e) => {
 });
 
 function sortTable(colNumb, turnOn) {
+  const rows = [...tbody.rows];
+
   rows.sort((a, b) => {
     const valueA = a.cells[colNumb].textContent.replace(/[$,]/g, '');
     const valueB = b.cells[colNumb].textContent.replace(/[$,]/g, '');
@@ -116,17 +123,19 @@ form.addEventListener('submit', (e) => {
   const emplName = data.get('name');
   const emplPosition = data.get('position');
   const emplAge = data.get('age');
-  const emplSalary = '$' + Number(data.get('salary')).toLocaleString('en-US');
+  const emplSalary = data.get('salary');
   const emplOffice = data.get('office');
 
-  if (emplName.length < 4) {
-    showNotification('Error', 'Name is too short', 'error');
+  const inputs = [emplName, emplPosition, emplOffice, emplAge, emplSalary];
+
+  if (inputs.some((val) => !val.trim())) {
+    showNotification('Error', 'Field must not be empty', 'error');
 
     return;
   }
 
-  if (emplPosition.length < 4) {
-    showNotification('Error', 'Position is too short', 'error');
+  if (emplName.length < 4) {
+    showNotification('Error', 'Name is too short', 'error');
 
     return;
   }
@@ -137,19 +146,25 @@ form.addEventListener('submit', (e) => {
     return;
   }
 
-  const values = [emplName, emplPosition, emplOffice, emplAge, emplSalary];
+  const values = [
+    emplName,
+    emplPosition,
+    emplOffice,
+    emplAge,
+    '$' + Number(emplSalary).toLocaleString('en-US'),
+  ];
 
   const tr = document.createElement('tr');
 
-  values.forEach((value) => {
+  values.forEach((i) => {
     const td = document.createElement('td');
 
-    td.textContent = value;
+    td.textContent = i;
     tr.append(td);
-    showNotification('Success', 'Row added successfull', 'success');
   });
 
   tbody.append(tr);
+  showNotification('Success', 'Row added successfull', 'success');
   form.reset();
 });
 
