@@ -66,9 +66,7 @@ document.querySelector('thead').addEventListener('click', (e) => {
       return (aNumber - bNumber) * sortOrder;
     }
 
-    return sortOrder === 1
-      ? aString.localeCompare(bString)
-      : bString.localeCompare(aString);
+    return aString.localeCompare(bString) * sortOrder;
   });
 
   tbody.append(...rows);
@@ -100,101 +98,49 @@ tbody.addEventListener('dblclick', (e) => {
     return;
   }
 
-  const selectCellText = () => {
-    const range = document.createRange();
+  const inputInEditMode = document.querySelector('.cell-input');
 
-    range.selectNodeContents(td);
+  if (inputInEditMode) {
+    inputInEditMode.blur();
+  }
 
-    const selection = window.getSelection();
+  const validateAndEnd = () => {
+    const text = input.value.trim();
 
-    selection.removeAllRanges();
-    selection.addRange(range);
+    td.textContent = text !== '' ? text : initialValue;
+
+    endEditMode();
   };
 
-  const validateInput = () => {
-    const text = td.textContent.trim();
-
-    if (!text) {
-      pushNotification('Cannot replace with empty value.', 'error');
-      td.textContent = validatedText;
-
-      return;
+  const handleSpecialKeys = (keyE) => {
+    if (keyE.key === 'Enter') {
+      keyE.preventDefault();
+      validateAndEnd();
+    } else if (keyE.key === 'Escape') {
+      keyE.preventDefault();
+      td.textContent = initialValue;
+      endEditMode();
     }
-
-    const columnIndex = td.cellIndex;
-
-    if (columnIndex === 0 && text.length < NAME_MIN_LENGTH) {
-      pushNotification('Name cannot be lower than 4 chars.', 'error');
-      td.textContent = validatedText;
-
-      return;
-    }
-
-    if (columnIndex === 2 && !validLocations.includes(text)) {
-      pushNotification('Invalid office location.', 'error');
-      td.textContent = validatedText;
-
-      return;
-    }
-
-    if (columnIndex === 3) {
-      const age = +text;
-
-      if (isNaN(age) || age < MIN_AGE || age > MAX_AGE) {
-        pushNotification(
-          `Age value must be a number between ${MIN_AGE} and ${MAX_AGE}.`,
-          'error',
-        );
-        td.textContent = validatedText;
-
-        return;
-      }
-      td.textContent = age;
-    }
-
-    if (columnIndex === 4) {
-      const salary = numValue(text);
-
-      if (isNaN(salary)) {
-        pushNotification('Invalid salary data.', 'error');
-        td.textContent = validatedText;
-
-        return;
-      }
-
-      td.textContent = '$' + salary.toLocaleString('en-US');
-    }
-
-    validatedText = td.textContent;
   };
 
   const endEditMode = () => {
-    td.classList.remove('cell-input');
-    td.removeAttribute('contentEditable');
+    td.innerHTML = td.textContent;
+    input.removeEventListener('keydown', handleSpecialKeys);
+    input.removeEventListener('blur', validateAndEnd);
   };
 
-  td.classList.add('cell-input');
-  td.contentEditable = 'plaintext-only';
-  selectCellText();
+  const initialValue = td.textContent;
 
-  let validatedText = td.textContent;
+  td.textContent = '';
 
-  td.addEventListener('keydown', (keyE) => {
-    if (keyE.key === 'Enter') {
-      keyE.preventDefault();
-      validateInput();
-      endEditMode();
-    } else if (keyE.key === 'Escape') {
-      keyE.preventDefault();
-      td.textContent = validatedText;
-      endEditMode();
-    }
-  });
+  const input = document.createElement('input');
 
-  td.addEventListener('blur', () => {
-    validateInput();
-    endEditMode();
-  });
+  input.classList.add('cell-input');
+  td.append(input);
+  input.focus();
+
+  input.addEventListener('keydown', handleSpecialKeys);
+  input.addEventListener('blur', validateAndEnd);
 });
 
 const form = document.createElement('form');
@@ -250,7 +196,7 @@ form.querySelector('button').addEventListener('click', (e) => {
     position: form.elements.position.value.trim(),
     office: form.elements.office.value,
     age: +form.elements.age.value,
-    salary: '$' + (+form.elements.salary.value).toLocaleString('en-US'),
+    salary: form.elements.salary.value,
   };
 
   if (!row.name || !row.position || !row.office || !row.age || !row.salary) {
@@ -260,7 +206,10 @@ form.querySelector('button').addEventListener('click', (e) => {
   }
 
   if (row.name.length < NAME_MIN_LENGTH) {
-    pushNotification('Name cannot be lower than 4 chars.', 'error');
+    pushNotification(
+      `Name cannot be lower than ${NAME_MIN_LENGTH} chars.`,
+      'error',
+    );
 
     return;
   }
@@ -273,6 +222,8 @@ form.querySelector('button').addEventListener('click', (e) => {
 
     return;
   }
+
+  row.salary = '$' + (+row.salary).toLocaleString('en-US');
 
   const tr = document.createElement('tr');
 
